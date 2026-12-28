@@ -1,87 +1,247 @@
+'use strict';
+/* FalconAuto Care — detailing package builder + services booking */
+const WA = '923012481127';
 
-const KEY='23-falconauto-care-admin-items'; const WA='923012481127';
-let cart=[]; let items=[...window.SITE_ITEMS];
-try{ const saved=JSON.parse(localStorage.getItem(KEY)||'[]'); items=items.concat(saved);}catch(e){}
-const $=s=>document.querySelector(s);
-function money(n){return 'AED '+Number(n).toLocaleString('en-US');}
-function cats(){return ['All',...new Set(items.map(i=>i.cat))];}
-function renderCats(){ $('#cats').innerHTML=cats().map(c=>`<button class="chip" data-cat="${c}">${c}</button>`).join('');
- document.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{document.querySelectorAll('.chip').forEach(x=>x.classList.remove('on'));b.classList.add('on');render();});
- const first=document.querySelector('.chip'); if(first)first.classList.add('on'); }
-function current(){ const q=($('#search').value||'').toLowerCase();
- const cat=(document.querySelector('.chip.on')||{}).dataset?.cat||'All';
- let list=items.filter(i=>(cat==='All'||i.cat===cat)&&(i.name+' '+i.cat+' '+i.desc).toLowerCase().includes(q));
- const pr=$('#priceRange'); if(pr) list=list.filter(i=>i.price<=Number(pr.value));
- const s=$('#sort').value; if(s==='low')list.sort((a,b)=>a.price-b.price); if(s==='high')list.sort((a,b)=>b.price-a.price);
- if(s==='name')list.sort((a,b)=>a.name.localeCompare(b.name)); return list; }
-function render(){ const list=current();
- $('#grid').innerHTML=list.length?list.map(i=>`<article class="card reveal"><button class="wish heart" aria-label="Wishlist" onclick="toggleWish('${i.name.replace(/'/g,"\\'")}',this)">${wishlist().includes(i.name)?'♥':'♡'}</button><div class="art" onclick="quickView('${i.name.replace(/'/g,"\\'")}')">${i.emoji||'✦'}</div>
- <span class="tag">${i.cat}</span><h3>${i.name}</h3><p>${i.desc}</p>
- <div class="row"><strong>${i.price===0?'Free':money(i.price)}</strong>
- <button onclick="addToCart('${i.name.replace(/'/g,"\\'")}',${i.price})">${window.SITE_MODE==='booking'?'Book':'Add to cart'}</button></div></article>`).join('')
- :'<p class="empty">No results. Try another search.</p>';
- $('#count').textContent=list.length+' items'; }
-function toast(msg){ const t=document.createElement('div'); t.className='toast'; t.textContent=msg; document.body.appendChild(t); requestAnimationFrame(()=>t.classList.add('show')); setTimeout(()=>{t.classList.remove('show'); setTimeout(()=>t.remove(),300);},2400); }
-function addToCart(name,price){ const f=cart.find(c=>c.name===name); if(f)f.qty++; else cart.push({name,price,qty:1}); renderCart(); toast(name+' added'); }
-const WKEY='23-falconauto-care-wishlist';
-function wishlist(){ try{return JSON.parse(localStorage.getItem(WKEY)||'[]');}catch(e){return[];} }
-function toggleWish(name,btn){ let w=wishlist(); const on=w.includes(name);
- w=on?w.filter(x=>x!==name):[...w,name]; localStorage.setItem(WKEY,JSON.stringify(w));
- if(btn){btn.textContent=w.includes(name)?'♥':'♡'; btn.classList.toggle('on',w.includes(name));}
- toast(on?'Removed from wishlist':'Saved to wishlist'); }
-function quickView(name){ const i=items.find(x=>x.name===name); if(!i)return;
- $('#qvBody').innerHTML=`<div class="art">${i.emoji||'✦'}</div><span class="tag">${i.cat}</span><h3>${i.name}</h3><p>${i.desc}</p><p><strong>${i.price===0?'Free':money(i.price)}</strong></p><div class="row"><button onclick="addToCart('${i.name.replace(/'/g,"\\'")}',${i.price})">${window.SITE_MODE==='booking'?'Book now':'Add to cart'}</button><button class="wish" onclick="toggleWish('${i.name.replace(/'/g,"\\'")}',this)">${wishlist().includes(i.name)?'♥':'♡'}</button></div>`;
- $('#qv').classList.add('open'); }
-function renderCart(){ const n=cart.reduce((a,c)=>a+c.qty,0), total=cart.reduce((a,c)=>a+c.qty*c.price,0);
- $('#cartBtn').textContent=`Cart (${n}) · ${money(total)}`;
- $('#cartItems').innerHTML=cart.length?cart.map((c,i)=>`<div class="row"><span>${c.name} × ${c.qty}</span><span>${money(c.price*c.qty)} <button onclick="removeItem(${i})">×</button></span></div>`).join(''):'<p>Your cart is empty.</p>';
- $('#cartTotal').textContent='Total: '+money(total); }
-function removeItem(i){cart.splice(i,1);renderCart();}
-function checkout(){ if(!cart.length){alert('Cart is empty');return;}
- const lines=cart.map(c=>`• ${c.name} × ${c.qty} = ${money(c.price*c.qty)}`);
- const total=cart.reduce((a,c)=>a+c.qty*c.price,0);
- const msg=`Hello FalconAuto Care, I would like to order/book:\n${lines.join('\n')}\nTotal: ${money(total)}\nName: \nAddress/Date: `;
- window.open('https://wa.me/'+WA+'?text='+encodeURIComponent(msg),'_blank'); }
-document.addEventListener('DOMContentLoaded',()=>{ renderCats(); render(); renderCart();
- $('#search').addEventListener('input',render); $('#sort').addEventListener('change',render);
- $('#cartBtn').onclick=()=>$('#drawer').classList.toggle('open');
- $('#checkout').onclick=checkout;
- // Featured slider: auto-play, arrows, dots, swipe
- const slides=items.slice(0,4); let cur=0, timer;
- $('#slides').innerHTML=slides.map((i,n)=>`<div class="slide${n===0?' on':''}"><div class="slideArt">${i.emoji||'✦'}</div><div><span class="tag">Featured · ${i.cat}</span><h2>${i.name}</h2><p>${i.desc}</p><strong>${i.price===0?'Free':money(i.price)}</strong> <button onclick="quickView('${i.name.replace(/'/g,"\\'")}')">Quick view</button></div></div>`).join('');
- $('#dots').innerHTML=slides.map((_,n)=>`<button class="dot${n===0?' on':''}" aria-label="Slide ${n+1}"></button>`).join('');
- function go(n){ cur=(n+slides.length)%slides.length;
-   document.querySelectorAll('.slide').forEach((el,k)=>el.classList.toggle('on',k===cur));
-   document.querySelectorAll('.dot').forEach((el,k)=>el.classList.toggle('on',k===cur)); }
- function auto(){ clearInterval(timer); timer=setInterval(()=>go(cur+1),3500); }
- $('#prev').onclick=()=>{go(cur-1);auto();}; $('#next').onclick=()=>{go(cur+1);auto();};
- document.querySelectorAll('.dot').forEach((d,n)=>d.onclick=()=>{go(n);auto();});
- let tx=null; const sl=$('#slider');
- sl.addEventListener('touchstart',e=>tx=e.touches[0].clientX,{passive:true});
- sl.addEventListener('touchend',e=>{ if(tx===null)return; const dx=e.changedTouches[0].clientX-tx;
-   if(Math.abs(dx)>40) go(cur+(dx<0?1:-1)); tx=null; auto(); },{passive:true});
- sl.addEventListener('mouseenter',()=>clearInterval(timer)); sl.addEventListener('mouseleave',auto); auto();
- // Reveal on scroll
- const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)e.target.classList.add('in');}),{threshold:.12});
- document.querySelectorAll('.reveal,.hero').forEach(el=>io.observe(el));
- const mo=new MutationObserver(()=>document.querySelectorAll('.reveal:not(.in)').forEach(el=>io.observe(el)));
- mo.observe($('#grid'),{childList:true});
- // Countdown deal (if present)
- const cd=$('#countdown'); if(cd){ const end=Date.now()+1000*60*60*26;
-   setInterval(()=>{ let d=Math.max(0,end-Date.now()); const h=Math.floor(d/3.6e6),m=Math.floor(d%3.6e6/6e4),sec=Math.floor(d%6e4/1e3);
-     cd.textContent=`Deal ends in ${h}h ${String(m).padStart(2,'0')}m ${String(sec).padStart(2,'0')}s`; },1000); }
- // Testimonial slider (if present)
- const ts=document.querySelectorAll('.testi'); if(ts.length){ let ti=0;
-   setInterval(()=>{ ts[ti].classList.remove('on'); ti=(ti+1)%ts.length; ts[ti].classList.add('on'); },4200); }
- const pr=$('#priceRange'); if(pr){ const lab=$('#priceLabel');
-   const upd=()=>{lab.textContent='Max AED '+Number(pr.value).toLocaleString('en-US'); render();};
-   pr.addEventListener('input',upd); lab.textContent='Max AED '+Number(pr.value).toLocaleString('en-US'); }
- $('#qvClose').onclick=()=>$('#qv').classList.remove('open');
- $('#qv').addEventListener('click',e=>{if(e.target.id==='qv')e.target.classList.remove('open');});
- $('#adminForm').addEventListener('submit',e=>{e.preventDefault();
-  const item={name:$('#aName').value.trim(),cat:$('#aCat').value.trim()||'New',price:Number($('#aPrice').value||0),desc:$('#aDesc').value.trim(),emoji:'✦'};
-  if(!item.name)return; items.push(item);
-  let saved=[]; try{saved=JSON.parse(localStorage.getItem(KEY)||'[]');}catch(err){}
-  saved.push(item); localStorage.setItem(KEY,JSON.stringify(saved));
-  e.target.reset(); renderCats(); render(); toast('Item added (saved in this browser)');});
-});
+const CARS = [
+  {id:'sedan',  name:'Sedan',       desc:'Saloon / coupe — standard panel area', mult:1.0,  extraHours:0},
+  {id:'suv',    name:'SUV',         desc:'Larger body, roof and glass area',     mult:1.3,  extraHours:1},
+  {id:'sports', name:'Sports / Supercar', desc:'Low, wide and delicate — extra care', mult:1.6, extraHours:0.5},
+];
+const PACKAGES = [
+  {id:'essential', name:'Essential Detail', base:350,  hours:3,  shine:40,
+   desc:'Foam wash, clay treatment, spray sealant, glass, tyres and a full interior vacuum & wipe-down.'},
+  {id:'premium',   name:'Premium Detail',   base:750,  hours:6,  shine:65,
+   desc:'Everything in Essential plus one-step machine polish, deep interior shampoo and 6-month wax protection.'},
+  {id:'ceramic',   name:'Ceramic Armour',   base:1900, hours:14, shine:85,
+   desc:'Multi-stage paint correction, 5-year ceramic coating on paint, glass and wheels, cured in our dust-controlled bay.'},
+];
+const ADDONS = [
+  {id:'interior',   name:'Interior Deep Clean', price:250, hours:2,   shine:5, desc:'Steam clean, shampoo extraction, vents and headliner.'},
+  {id:'correction', name:'Paint Correction',    price:600, hours:4,   shine:8, desc:'Machine polishing to remove swirls and light scratches.'},
+  {id:'engine',     name:'Engine Bay Detail',   price:180, hours:1,   shine:2, desc:'Degreased, dressed and finished to showroom standard.'},
+  {id:'leather',    name:'Leather Care',        price:220, hours:1.5, shine:4, desc:'Deep clean and conditioning for seats, wheel and trim.'},
+];
+const SERVICES = [
+  {id:'foam',     name:'Signature Foam Wash',  desc:'pH-neutral snow foam, two-bucket hand wash, spray sealant finish.', price:180,  img:'assets/foam.webp'},
+  {id:'polish',   name:'Paint Correction',     desc:'Multi-stage machine polishing under inspection lighting.',           price:600,  img:'assets/polish.webp'},
+  {id:'ceramic',  name:'Ceramic Coating',      desc:'5-year ceramic armour for paint, glass and wheels.',                  price:1900, img:'assets/ceramic.webp'},
+  {id:'interior', name:'Interior Restoration', desc:'Steam, extraction and trim restoration, front to back.',              price:250,  img:'assets/interior.webp'},
+  {id:'engine',   name:'Engine Bay Detail',    desc:'Degreased and dressed — the bay deserves the same standard.',         price:180,  img:'assets/engine.webp'},
+  {id:'ppf',      name:'PPF Protection Film',  desc:'Self-healing paint protection film, precision-cut per panel.',        price:4500, img:'assets/ppf.webp'},
+];
+
+/* Pure pricing — also used by the flow test */
+function computePackage(carId, packageId, addonIds){
+  const car = CARS.find(c => c.id === carId) || CARS[0];
+  const pkg = PACKAGES.find(p => p.id === packageId) || PACKAGES[0];
+  const addons = ADDONS.filter(a => (addonIds || []).includes(a.id));
+  const packagePrice = Math.round(pkg.base * car.mult);
+  const addonsTotal = addons.reduce((s,a) => s + a.price, 0);
+  const hours = pkg.hours + car.extraHours + addons.reduce((s,a) => s + a.hours, 0);
+  const shine = Math.min(100, pkg.shine + addons.reduce((s,a) => s + a.shine, 0));
+  return {car, pkg, addons, packagePrice, addonsTotal, total: packagePrice + addonsTotal, hours, shine};
+}
+function formatDuration(hours){
+  if(hours >= 12) return '≈ ' + Math.ceil(hours / 8) + ' days (' + hours + ' studio hrs)';
+  return hours % 1 === 0 ? hours + ' hours' : hours.toFixed(1) + ' hours';
+}
+const aed = n => 'AED ' + n.toLocaleString('en-US');
+
+if(typeof module !== 'undefined' && module.exports){
+  module.exports = {CARS, PACKAGES, ADDONS, SERVICES, computePackage, formatDuration};
+}
+
+if(typeof document !== 'undefined'){
+const $ = s => document.querySelector(s);
+const state = {car:'sedan', pkg:'essential', addons:new Set()};
+const cart = new Map();
+
+/* ---------- Nav ---------- */
+const nav = $('#nav');
+addEventListener('scroll', () => nav.classList.toggle('scrolled', scrollY > 60), {passive:true});
+$('#burger').onclick = () => $('#nav-links').classList.toggle('open');
+document.querySelectorAll('#nav-links a').forEach(a => a.onclick = () => $('#nav-links').classList.remove('open'));
+
+/* ---------- Pinned hero scroll-zoom ---------- */
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const heroPin = $('.hero-pin'), heroImg = $('#hero-img'), heroText = $('#hero-text'),
+      heroShade = $('#hero-shade'), heroMeta = $('#hero-meta');
+let ticking = false;
+function heroZoom(){
+  if(reduced){ ticking = false; return; }
+  const total = heroPin.offsetHeight - innerHeight;
+  const p = Math.min(1, Math.max(0, scrollY / total));
+  heroImg.style.transform = 'scale(' + (1.02 + p * 0.55) + ')';
+  heroImg.style.objectPosition = 'center ' + (55 - p * 14) + '%';
+  const fade = Math.max(0, 1 - p * 1.9);
+  heroText.style.opacity = fade;
+  heroText.style.transform = 'translateY(' + (-p * 90) + 'px)';
+  heroMeta.style.opacity = fade;
+  heroShade.style.background = 'linear-gradient(180deg,rgba(10,10,11,' + (.6 + p*.3) + '),rgba(10,10,11,' + (.1 + p*.35) + ') 38%,rgba(10,10,11,.94) 90%)';
+  ticking = false;
+}
+addEventListener('scroll', () => { if(!ticking){ ticking = true; requestAnimationFrame(heroZoom); } }, {passive:true});
+heroZoom();
+
+/* ---------- Reveal ---------- */
+const io = new IntersectionObserver(es => es.forEach(e => {
+  if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); }
+}), {threshold:.14});
+document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+
+/* ---------- Toast ---------- */
+let toastTimer;
+function toast(msg){
+  const t = $('#toast'); t.textContent = msg; t.classList.add('on');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('on'), 2600);
+}
+
+/* ---------- Builder ---------- */
+function renderChoices(){
+  $('#car-row').innerHTML = CARS.map(c => `
+    <button type="button" class="choice ${state.car === c.id ? 'active' : ''}" data-car="${c.id}" role="radio" aria-checked="${state.car === c.id}">
+      <h4>${c.name}</h4><p>${c.desc}</p>
+      <p class="meta">${c.mult === 1 ? 'Standard rate' : '×' + c.mult.toFixed(1) + ' package rate'}</p>
+    </button>`).join('');
+  const car = CARS.find(c => c.id === state.car);
+  $('#package-col').innerHTML = PACKAGES.map(p => `
+    <button type="button" class="choice ${state.pkg === p.id ? 'active' : ''}" data-pkg="${p.id}" role="radio" aria-checked="${state.pkg === p.id}">
+      <h4>${p.name} <span class="price">${aed(Math.round(p.base * car.mult))}</span></h4>
+      <p>${p.desc}</p>
+      <p class="meta">≈ ${formatDuration(p.hours + car.extraHours)} in studio</p>
+    </button>`).join('');
+  $('#addon-grid').innerHTML = ADDONS.map(a => `
+    <button type="button" class="choice addon ${state.addons.has(a.id) ? 'active' : ''}" data-addon="${a.id}" aria-pressed="${state.addons.has(a.id)}">
+      <span class="tick">${state.addons.has(a.id) ? '✓' : '+'}</span>
+      <h4>${a.name} <span class="price">${aed(a.price)}</span></h4>
+      <p>${a.desc}</p>
+      <p class="meta">+ ${formatDuration(a.hours)}</p>
+    </button>`).join('');
+  document.querySelectorAll('[data-car]').forEach(b => b.onclick = () => { state.car = b.dataset.car; renderAll(); });
+  document.querySelectorAll('[data-pkg]').forEach(b => b.onclick = () => { state.pkg = b.dataset.pkg; renderAll(); });
+  document.querySelectorAll('[data-addon]').forEach(b => b.onclick = () => {
+    const id = b.dataset.addon, a = ADDONS.find(x => x.id === id);
+    if(state.addons.has(id)){ state.addons.delete(id); toast(a.name + ' removed'); }
+    else{ state.addons.add(id); toast(a.name + ' added — ' + aed(a.price)); }
+    renderAll();
+  });
+}
+
+function renderSummary(){
+  const r = computePackage(state.car, state.pkg, [...state.addons]);
+  const rows = [
+    '<li><span>' + r.pkg.name + ' · ' + r.car.name + '</span><span>' + aed(r.packagePrice) + '</span></li>'
+  ].concat(r.addons.map(a =>
+    '<li><span>+ ' + a.name + '</span><span>' + aed(a.price) + '</span></li>'));
+  $('#summary-list').innerHTML = rows.join('');
+  $('#summary-duration').textContent = formatDuration(r.hours);
+  $('#summary-total').textContent = aed(r.total);
+  $('#shine-pct').textContent = r.shine + '%';
+  $('#shine-ring').style.setProperty('--shine', r.shine);
+
+  const hint = $('#builder-hint');
+  if(r.pkg.id === 'ceramic' && state.addons.has('correction')){
+    hint.textContent = 'Good eye — Ceramic Armour already includes multi-stage correction, so the studio may drop that add-on and lower your quote.';
+  } else if(r.pkg.id === 'ceramic'){
+    hint.textContent = 'Ceramic Armour cures overnight in the dust bay. Plan to leave the car with us — collection is confirmed on WhatsApp.';
+  } else if(r.addons.length === 0){
+    hint.textContent = 'A clean start. Add Interior Deep Clean or Leather Care if the cabin needs the same attention as the paint.';
+  } else if(r.addons.length >= 3){
+    hint.textContent = 'The full falcon treatment — inside, outside and under the bonnet. This is our most-booked combination.';
+  } else {
+    hint.textContent = 'Looking sharp. Your total includes every add-on above — the studio confirms the final quote before work begins.';
+  }
+  return r;
+}
+function renderAll(){ renderChoices(); renderSummary(); }
+renderAll();
+
+$('#b-date').min = new Date().toISOString().split('T')[0];
+$('#book-btn').onclick = () => {
+  const r = computePackage(state.car, state.pkg, [...state.addons]);
+  const lines = [
+    'FalconAuto Care — Detailing Booking',
+    'Name: ' + ($('#b-name').value.trim() || '(not given)'),
+    'Car type: ' + r.car.name,
+    'Package: ' + r.pkg.name + ' — ' + aed(r.packagePrice),
+  ];
+  if(r.addons.length) lines.push('Add-ons: ' + r.addons.map(a => a.name + ' (' + aed(a.price) + ')').join(', '));
+  lines.push('Estimated studio time: ' + formatDuration(r.hours));
+  lines.push('Total (demo prices): ' + aed(r.total));
+  if($('#b-date').value) lines.push('Preferred drop-off: ' + $('#b-date').value + ' at ' + $('#b-time').value);
+  lines.push('Please confirm my slot and final quote.');
+  open('https://wa.me/' + WA + '?text=' + encodeURIComponent(lines.join('\n')), '_blank');
+  toast('Opening WhatsApp with your package details');
+};
+
+/* ---------- Services rail + cart drawer ---------- */
+$('#rail').innerHTML = SERVICES.map(s => `
+  <article class="rail-card">
+    <div class="img-wrap"><img src="${s.img}" alt="${s.name}" loading="lazy" draggable="false"></div>
+    <div class="rc-body"><h3>${s.name}</h3><p>${s.desc}</p>
+      <div class="rc-foot">
+        <span><span class="from">From · demo</span><span class="price">${aed(s.price)}</span></span>
+        <button class="add-btn" data-rail="${s.id}" aria-label="Add ${s.name} to booking">+</button>
+      </div>
+    </div>
+  </article>`).join('');
+
+function renderCart(bump){
+  const items = [...cart.values()];
+  const total = items.reduce((sum,s) => sum + s.price, 0);
+  const badge = $('#cart-badge');
+  badge.textContent = items.length;
+  if(bump){ badge.classList.add('bump'); setTimeout(() => badge.classList.remove('bump'), 320); }
+  $('#drawer-total').textContent = aed(total);
+  $('#drawer-empty').style.display = items.length ? 'none' : 'block';
+  $('#drawer-book').disabled = items.length === 0;
+  $('#drawer-list').innerHTML = items.map(s =>
+    '<li><span>' + s.name + '</span><span>' + aed(s.price) +
+    '<button class="remove" data-remove="' + s.id + '" aria-label="Remove ' + s.name + '">✕</button></span></li>').join('');
+  document.querySelectorAll('[data-remove]').forEach(b => b.onclick = () => toggleService(b.dataset.remove));
+  document.querySelectorAll('[data-rail]').forEach(b => {
+    const on = cart.has(b.dataset.rail);
+    b.classList.toggle('added', on);
+    b.textContent = on ? '✓' : '+';
+  });
+}
+function toggleService(id){
+  const s = SERVICES.find(x => x.id === id);
+  if(cart.has(id)){ cart.delete(id); toast(s.name + ' removed from booking'); }
+  else{ cart.set(id, s); toast(s.name + ' added — ' + aed(s.price)); }
+  renderCart(true);
+}
+document.querySelectorAll('[data-rail]').forEach(b => b.onclick = () => toggleService(b.dataset.rail));
+renderCart(false);
+
+const rail = $('#rail');
+$('#rail-next').onclick = () => rail.scrollBy({left:430, behavior: reduced ? 'auto' : 'smooth'});
+$('#rail-prev').onclick = () => rail.scrollBy({left:-430, behavior: reduced ? 'auto' : 'smooth'});
+let dragging = false, startX = 0, startScroll = 0, moved = false;
+rail.addEventListener('pointerdown', e => { dragging = true; moved = false; startX = e.clientX; startScroll = rail.scrollLeft; rail.classList.add('dragging'); });
+addEventListener('pointermove', e => { if(dragging){ const dx = e.clientX - startX; if(Math.abs(dx) > 6) moved = true; rail.scrollLeft = startScroll - dx; } });
+addEventListener('pointerup', () => { dragging = false; rail.classList.remove('dragging'); });
+rail.addEventListener('click', e => { if(moved){ e.preventDefault(); e.stopPropagation(); moved = false; } }, true);
+
+/* ---------- Drawer ---------- */
+const drawer = $('#drawer'), shade = $('#drawer-shade');
+function openDrawer(o){ drawer.classList.toggle('on', o); shade.classList.toggle('on', o); }
+$('#cart-btn').onclick = () => openDrawer(true);
+$('#drawer-close').onclick = () => openDrawer(false);
+shade.onclick = () => openDrawer(false);
+addEventListener('keydown', e => { if(e.key === 'Escape') openDrawer(false); });
+
+$('#drawer-book').onclick = () => {
+  const items = [...cart.values()];
+  if(!items.length) return;
+  const total = items.reduce((sum,s) => sum + s.price, 0);
+  const lines = [
+    'FalconAuto Care — Service Booking',
+    'Services: ' + items.map(s => s.name + ' (' + aed(s.price) + ')').join(', '),
+    'Total (demo prices): ' + aed(total),
+    'Please confirm my slot and final quote.',
+  ];
+  open('https://wa.me/' + WA + '?text=' + encodeURIComponent(lines.join('\n')), '_blank');
+  toast('Opening WhatsApp with your booking');
+};
+}

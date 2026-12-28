@@ -1,33 +1,144 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>FalconAuto Care — car detailing | Dubai</title>
-<meta name="description" content="Showroom detailing for Dubai&#x27;s finest cars">
-<link rel="stylesheet" href="styles.css"></head><body>
-<header><div class="logo">FalconAuto<span>Care</span></div>
-<button id="cartBtn">Cart (0)</button></header>
-<main><section class="hero"><div class="badge">Dubai · Middle East</div>
-<p class="arabic" lang="ar" dir="rtl">العناية بالسيارات</p>
-<h1>Showroom detailing for Dubai&#x27;s finest cars</h1><p>FalconAuto Care — car detailing. Prices in AED. Book on WhatsApp, we reply within one working day.</p></section>
-<section class="slider" id="slider" aria-label="Featured slider"><div id="slides"></div>
-<button class="arrow" id="prev" aria-label="Previous">‹</button><button class="arrow" id="next" aria-label="Next">›</button>
-<div id="dots"></div></section>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FalconAuto Care — صقر | Premium Car Detailing, Dubai</title>
+<meta name="description" content="Luxury car detailing studio in Dubai. Build your detailing package — ceramic coating, paint correction, interior care — with a live AED total.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800;900&family=Playfair+Display:ital,wght@1,400;1,500;1,600&family=Inter:wght@300;400;500;600&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header id="nav">
+  <a class="brand" href="#top">FALCON<em>auto</em><span class="arabic" lang="ar">صقر</span></a>
+  <nav id="nav-links">
+    <a href="#builder">Package Builder</a>
+    <a href="#services">Services</a>
+    <a href="#studio">Studio</a>
+    <a href="#book">Book</a>
+  </nav>
+  <div class="nav-actions">
+    <button id="cart-btn" aria-label="Your booking list">Booking <span id="cart-badge">0</span></button>
+    <button id="burger" aria-label="Menu">☰</button>
+  </div>
+</header>
 
-<div class="toolbar"><input id="search" type="search" placeholder="Search…" aria-label="Search">
-<select id="sort" aria-label="Sort"><option value="featured">Featured</option><option value="low">Price: low to high</option>
-<option value="high">Price: high to low</option><option value="name">Name A–Z</option></select></div>
-<div class="toolbar" id="cats"></div><p id="count"></p>
-<section class="grid" id="grid"></section>
-<section class="testis"><h2>What customers say</h2>
-<p class="testi on">“Luxury quality and warm, professional service.” — Fatima, Dubai</p>
-<p class="testi">“Booked on WhatsApp in minutes, everything was perfect.” — Khalid, Dubai</p>
-<p class="testi">“A truly premium experience from start to finish.” — Sara, Riyadh</p></section>
-<section class="admin"><h2>Admin — add item</h2><p>Saved in this browser only (localStorage). Real shared admin needs a backend.</p>
-<form id="adminForm"><input id="aName" placeholder="Item name" required><input id="aCat" placeholder="Category">
-<input id="aPrice" type="number" min="0" step="0.01" placeholder="Price AED"><input id="aDesc" placeholder="Short description">
-<button type="submit">Add item</button></form></section></main>
-<aside id="drawer"><h2>Your booking</h2><div id="cartItems"></div>
-<p id="cartTotal"></p><button id="checkout">Book on WhatsApp</button></aside>
-<div id="qv"><div id="qvCard"><button id="qvClose" aria-label="Close">×</button><div id="qvBody"></div></div></div>
-<footer><strong>FalconAuto Care</strong> · Dubai · WhatsApp: +92 301 2481127 ·
-Email: <a href="mailto:aibcsuleman2105@gmail.com">aibcsuleman2105@gmail.com</a><br>Demo storefront — orders are confirmed on WhatsApp before payment.</footer>
-<script src="data.js"></script><script src="app.js"></script></body></html>
+<div class="hero-pin" id="top">
+  <section class="hero" id="hero">
+    <img class="hero-img" id="hero-img" src="assets/hero.webp" alt="Detailer hand-polishing a glossy black coupe in the FalconAuto studio">
+    <div class="hero-shade" id="hero-shade"></div>
+    <div class="hero-text" id="hero-text">
+      <p class="eyebrow">Dubai · Al Quoz Studio · <span lang="ar">صقر</span> Detailing</p>
+      <h1>SHINE,<br>SHARP AS A <em>falcon.</em></h1>
+      <p class="hero-sub">Paint correction, ceramic armour and interior restoration for cars that are looked at twice. Build your package and see the price before you arrive.</p>
+      <div class="hero-btns">
+        <a href="#builder" class="btn gold">Build your package</a>
+        <a href="#services" class="btn ghost">View services</a>
+      </div>
+    </div>
+    <div class="hero-meta" id="hero-meta"><span>Sat–Thu</span><span>9:00 – 21:00</span><span>Al Quoz, Dubai</span></div>
+  </section>
+</div>
+
+<div class="marquee"><div class="marquee-track">
+  <span>Ceramic coating</span><i>◆</i><span>Paint correction</span><i>◆</i><span>Interior restoration</span><i>◆</i><span>PPF protection</span><i>◆</i><span>Dubai · Al Quoz</span><i>◆</i>
+  <span>Ceramic coating</span><i>◆</i><span>Paint correction</span><i>◆</i><span>Interior restoration</span><i>◆</i><span>PPF protection</span><i>◆</i><span>Dubai · Al Quoz</span><i>◆</i>
+</div></div>
+
+<section class="builder" id="builder">
+  <div class="sec-head reveal">
+    <p class="eyebrow">Detailing Package Builder</p>
+    <h2>BUILD YOUR <em>falcon finish.</em></h2>
+    <p>Choose your car, pick a package, add what it needs. The total and studio time update live — no surprises at handover. <span class="demo-tag">Demo prices in AED</span></p>
+  </div>
+  <div class="builder-grid">
+    <div class="builder-left">
+      <h3 class="step-title"><span>01</span> Your car</h3>
+      <div class="choice-row" id="car-row" role="radiogroup" aria-label="Car type"></div>
+
+      <h3 class="step-title"><span>02</span> Package</h3>
+      <div class="choice-col" id="package-col" role="radiogroup" aria-label="Detailing package"></div>
+
+      <h3 class="step-title"><span>03</span> Add-ons</h3>
+      <div class="addon-grid" id="addon-grid"></div>
+    </div>
+
+    <aside class="summary-panel" id="book">
+      <p class="eyebrow">Your Package</p>
+      <div class="shine-wrap">
+        <div class="shine-ring" id="shine-ring"><div class="shine-center"><strong id="shine-pct">40%</strong><span>shine level</span></div></div>
+      </div>
+      <ul id="summary-list"></ul>
+      <div class="summary-row"><span>Estimated studio time</span><strong id="summary-duration">—</strong></div>
+      <div class="summary-row total"><span>Total</span><strong id="summary-total">AED 0</strong></div>
+      <p id="builder-hint">Start with your car type — larger cars take more product and time.</p>
+      <label class="field">Name<input id="b-name" placeholder="Your name" autocomplete="name"></label>
+      <div class="form-row">
+        <label class="field">Preferred date<input type="date" id="b-date"></label>
+        <label class="field">Drop-off<select id="b-time"><option>9:00 AM</option><option>11:00 AM</option><option>2:00 PM</option><option>5:00 PM</option></select></label>
+      </div>
+      <button id="book-btn" class="btn gold full">Book on WhatsApp</button>
+      <p class="demo-note">Demo prices shown. This opens WhatsApp with your package details — nothing is booked until the studio confirms your slot.</p>
+    </aside>
+  </div>
+</section>
+
+<section class="services-sec" id="services">
+  <div class="sec-head row reveal">
+    <div>
+      <p class="eyebrow">Studio Services</p>
+      <h2>FROM THE <em>bay floor</em></h2>
+    </div>
+    <div class="rail-btns">
+      <button id="rail-prev" aria-label="Previous services">←</button>
+      <button id="rail-next" aria-label="Next services">→</button>
+    </div>
+  </div>
+  <div class="rail" id="rail"></div>
+  <p class="rail-hint">Drag or use the arrows · Tap + to add a service to your booking</p>
+</section>
+
+<section class="story" id="studio">
+  <div class="story-img reveal"><img src="assets/studio.webp" alt="Detailer finishing a black sedan under studio lights" loading="lazy"></div>
+  <div class="story-text reveal">
+    <p class="eyebrow">The Studio · <span lang="ar">صقر</span></p>
+    <h2>ONE CAR AT A TIME.<br><em>Every panel inspected.</em></h2>
+    <p>FalconAuto Care works the way a falcon hunts — patient, precise, nothing missed. Every car is washed under inspection lighting, paint depth is measured before correction, and coatings cure in a dust-controlled bay.</p>
+    <p>From daily sedans to weekend supercars, the finish is the same standard: deep gloss, honest pricing, and a handover walk-around under the lights.</p>
+    <div class="stats">
+      <div><strong>4,800+</strong><span>cars detailed</span></div>
+      <div><strong>5 yrs</strong><span>ceramic warranty*</span></div>
+      <div><strong>1</strong><span>car per bay, always</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="gallery">
+  <figure class="reveal"><img src="assets/wheel.webp" alt="Alloy wheel cleaned with a detailing brush" loading="lazy"><figcaption>Wheels &amp; calipers</figcaption></figure>
+  <figure class="reveal"><img src="assets/leather.webp" alt="Tan leather seat cleaned and conditioned by hand" loading="lazy"><figcaption>Leather care</figcaption></figure>
+  <figure class="reveal"><img src="assets/polish.webp" alt="Machine polishing a black sports car side panel" loading="lazy"><figcaption>Paint correction</figcaption></figure>
+</section>
+
+<footer>
+  <div class="footer-brand">FALCON<em>auto</em> <span lang="ar">صقر</span></div>
+  <p>Al Quoz Industrial Area, Dubai · Sat–Thu 9:00–21:00</p>
+  <p><a href="https://wa.me/923012481127">WhatsApp 0301-2481127</a> · <a href="mailto:aibcsuleman2105@gmail.com">aibcsuleman2105@gmail.com</a></p>
+  <p class="fine">Demo website — prices are sample AED rates. *Warranty terms confirmed by the studio at booking.</p>
+</footer>
+
+<div id="drawer-shade"></div>
+<aside id="drawer" aria-label="Your booking list">
+  <div class="drawer-head"><h3>Your <em>booking</em></h3><button id="drawer-close" aria-label="Close">✕</button></div>
+  <ul id="drawer-list"></ul>
+  <p id="drawer-empty">No services added yet. Add one from the services rail, or build a full package above.</p>
+  <div class="drawer-foot">
+    <div class="summary-row total"><span>Services total</span><strong id="drawer-total">AED 0</strong></div>
+    <button id="drawer-book" class="btn gold full" disabled>Send booking on WhatsApp</button>
+    <p class="demo-note">Demo prices — the studio confirms your slot and final quote.</p>
+  </div>
+</aside>
+<div id="toast" role="status"></div>
+<script src="app.js"></script>
+</body>
+</html>
